@@ -8,28 +8,37 @@
 - [2026 年 JSON](https://ying-zhang.cn/cn_holidays/2026.json)
 - [2027 年 JSON](https://ying-zhang.cn/cn_holidays/2027.json)
 - [全部年度](https://ying-zhang.cn/cn_holidays/all.json)
-- 每个年度也有 `2026.txt` 这样的 UTF-8 制表符分隔纯文本，未命名的普通日期以 `-` 占位。
+- 每个年度也有 `2026.txt` 这样的 UTF-8 RFC 4180 风格 CSV 文件（UTF-8、逗号分隔、双引号转义，LF 行尾），后缀保留 `.txt`。CSV 列出全年每一天。
 
 ## 数据字段
 
-每个年度 JSON 有 `schemaVersion`、`year`、`complete`、`startDate`、`endDate`、`updatedAt`、`sources`、`days`。客户端应先检查 `complete === true`，再读取日期。没有发布的年度不能当成已有完整安排。
+每个年度 JSON 有 `schemaVersion: 2`、`year`、`complete`、`startDate`、`endDate`、`updatedAt`、`baseSchedule`、`sources` 和 `exceptions`。JSON 只列放假和补班，不重复列出普通工作日与周末。客户端应先检查 `complete === true`，再使用基础星期规则和例外日。没有发布的年度不能当成已有完整安排。
 
 ```json
-{"date":"2026-01-04","weekday":7,"type":"makeup_workday","name":"元旦","isWorkday":true,"isOffDay":false}
+{
+  "schemaVersion": 2,
+  "year": 2026,
+  "complete": true,
+  "baseSchedule": {"workingWeekdays": [1, 2, 3, 4, 5], "weekendWeekdays": [6, 7]},
+  "exceptions": [
+    {"date": "2026-01-01", "type": "holiday", "name": "元旦"},
+    {"date": "2026-01-04", "type": "makeup_workday", "name": "元旦"}
+  ]
+}
 ```
 
-`weekday` 使用 ISO-8601：周一 1，周日 7。`isWorkday` 可直接用于工作日判断，已包含调休。`type` 分别为：
+完整年度响应还包含 `startDate`、`endDate`、`updatedAt` 和政府公告 `sources`。上述例子只展示精简字段。
+
+先按 ISO-8601 星期数推算默认类型：周一至周五为 `workday`，周六和周日为 `weekend`；再查找 `exceptions`，有例外就以该记录为准。例如上述 2026-01-01 在 `exceptions` 中是 `holiday`，2026-01-02 没有例外所以按普通工作日处理。例外类型为：
 
 | 类型 | 含义 |
 | --- | --- |
-| `workday` | 普通平日工作日 |
-| `weekend` | 未被来源另行标注的普通周末 |
 | `holiday` | 来源明确标记的放假日 |
 | `makeup_workday` | 调休补班日 |
 
 `holiday` 包含通知放假区间内的日期，不是法定带薪假日数量。与节日连休的普通周末，若通知和来源没有单独标记，仍保留 `weekend`；其 `isWorkday` 依然是 false。单位自己的轮班不在这个全国通用安排里。
 
-年度索引提供各文件的 SHA256。所有 JSON 和纯文本均为静态文件，没有账号、Cookie 或服务端数据库依赖。
+年度索引提供每年总天数、例外数量及 JSON SHA256。TXT/CSV 是逐日展开的便捷版本；JSON 是给客户端使用的精简版本。所有文件均为静态文件，没有账号、Cookie 或服务端数据库依赖。
 
 ## 来源与许可
 

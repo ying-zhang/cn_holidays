@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: MIT
 import copy
+import csv
 from datetime import date
 import hashlib
+import io
 import json
 from pathlib import Path
 import sys
@@ -9,14 +11,15 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
-from build_site import build, expand_year
+from build_site import build, expand_year, expand_compact
 
 
 class SiteTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.years = build()
-        cls.days = {row['date']: row for value in cls.years.values() for row in value['days']}
+        cls.days = {row['date']: row for value in cls.years.values()
+                    for row in expand_compact(value)['days']}
 
     def test_complete_years(self):
         self.assertEqual(list(range(2021, 2028)), sorted(map(int, self.years)))
@@ -24,8 +27,13 @@ class SiteTests(unittest.TestCase):
         for year, payload in self.years.items():
             with self.subTest(year=year):
                 self.assertTrue(payload['complete'])
-                self.assertEqual(f'{year}-01-01', payload['days'][0]['date'])
-                self.assertEqual(f'{year}-12-31', payload['days'][-1]['date'])
+                self.assertEqual(2, payload['schemaVersion'])
+                self.assertEqual({'workingWeekdays': [1, 2, 3, 4, 5],
+                                  'weekendWeekdays': [6, 7]}, payload['baseSchedule'])
+                self.assertLess(len(payload['exceptions']), 40)
+                expanded = expand_compact(payload)['days']
+                self.assertEqual(f'{year}-01-01', expanded[0]['date'])
+                self.assertEqual(f'{year}-12-31', expanded[-1]['date'])
 
     def test_makeup_weekends(self):
         for day in ['2021-09-18', '2022-01-29', '2022-10-09', '2023-01-28',
@@ -60,7 +68,34 @@ class SiteTests(unittest.TestCase):
         for year, entry in manifest['years'].items():
             path = ROOT / entry['json']
             self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), entry['sha256'])
-            self.assertEqual(int(year), json.loads(path.read_text(encoding='utf-8'))['year'])
+            payload = json.loads(path.read_text(encoding='utf-8'))
+            self.assertEqual(int(year), payload['year'])
+            self.assertEqual(entry['exceptionCount'], len(payload['exceptions']))
+
+    def test_txt_suffix_is_real_csv_with_full_daily_coverage(self):
+        for year in self.years:
+            with self.subTest(year=year):
+                text = (ROOT / f'{year}.txt').read_text(encoding='utf-8')
+                rows = list(csv.DictReader(io.StringIO(text)))
+                self.assertEqual(['date', 'weekday', 'isWorkday', 'type', 'name'],
+                                 list(rows[0].keys()))
+                self.assertIn(',', text.splitlines()[1])
+                self.assertNotIn('\t', text)
+                self.assertEqual(len(expand_compact(self.years[year])['days']), len(rows))
+
+    def test_compact_format_matches_pinned_app_exception_tables(self):
+        app_data = json.loads((ROOT.parent / 'LineageOS-CN/data/holidays.json')
+                              .read_text(encoding='utf-8'))
+        for year, payload in self.years.items():
+            if year in app_data['years']:
+                self.assertEqual(app_data['years'][year]['exceptions'], payload['exceptions'])
+                self.assertEqual(app_data['years'][year]['baseSchedule'], payload['baseSchedule'])
+
+    def test_csv_escaping_is_standard(self):
+        encoded = io.StringIO(newline='')
+        csv.writer(encoded, lineterminator='\n').writerow(['2026-01-01', '元旦,新年', '"休"'])
+        self.assertEqual(['2026-01-01', '元旦,新年', '"休"'],
+                         next(csv.reader(io.StringIO(encoded.getvalue()))))
 
     def test_bad_snapshot_is_rejected(self):
         source = json.loads((ROOT / 'sources/2026.json').read_text(encoding='utf-8'))
