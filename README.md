@@ -8,7 +8,7 @@
 - [2026 年 JSON](https://ying-zhang.cn/cn_holidays/2026.json)
 - [2027 年 JSON](https://ying-zhang.cn/cn_holidays/2027.json)
 - [全部年度](https://ying-zhang.cn/cn_holidays/all.json)
-- 每个年度也有 `2026.txt` 这样的 UTF-8 制表符分隔纯文本。
+- 每个年度也有 `2026.txt` 这样的 UTF-8 制表符分隔纯文本，未命名的普通日期以 `-` 占位。
 
 ## 数据字段
 

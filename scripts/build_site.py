@@ -91,8 +91,8 @@ def build(root=ROOT):
         write_json(path, value)
         lines = ['date\tweekday\tisWorkday\ttype\tname']
         for row in value['days']:
-            lines.append(f"{row['date']}\t{row['weekday']}\t{str(row['isWorkday']).lower()}\t{row['type']}\t{row['name']}")
-        (root / f'{year}.txt').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+            lines.append(f"{row['date']}\t{row['weekday']}\t{str(row['isWorkday']).lower()}\t{row['type']}\t{row['name'] or '-'}")
+        (root / f'{year}.txt').write_text('\n'.join(lines) + '\n', encoding='utf-8', newline=chr(10))
         count = sum(row['type'] == 'holiday' for row in value['days'])
         makeup = sum(row['type'] == 'makeup_workday' for row in value['days'])
         manifest[str(year)] = {'complete': True, 'dayCount': len(value['days']),
@@ -128,7 +128,7 @@ const day = data.days.find(d =&gt; d.date === '2026-01-04');
 <footer>依据国务院通知，由 NateScarlet/holiday-cn 整理；本站保留来源链接及固定快照。最后核对：@@UPDATED@@。<a href="LICENSE">MIT 许可</a></footer></main></html>'''
     page = page.replace('@@TITLE@@', html.escape(title)).replace('@@ROWS@@', ''.join(table))
     page = page.replace('@@UPDATED@@', html.escape(snapshot['fetchedAt']))
-    (root / 'index.html').write_text(page, encoding='utf-8')
+    (root / 'index.html').write_text(page, encoding='utf-8', newline=chr(10))
     (root / '.nojekyll').write_text('', encoding='ascii')
     return annual
 
