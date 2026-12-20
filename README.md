@@ -8,11 +8,11 @@
 - [2026 年 JSON](https://ying-zhang.cn/jiejiari/2026.json)
 - [2027 年 JSON](https://ying-zhang.cn/jiejiari/2027.json)
 - [全部年度](https://ying-zhang.cn/jiejiari/all.json)
-- 每个年度也有 `2026.txt` 这样的 UTF-8 RFC 4180 风格 CSV 文件（UTF-8、逗号分隔、双引号转义，LF 行尾），后缀保留 `.txt`。CSV 列出全年每一天。
+- 每个年度也有 `2026.txt` 这样的 UTF-8 RFC 4180 风格 CSV 文件（UTF-8、逗号分隔、双引号转义，LF 行尾），后缀保留 `.txt`。CSV 列出全年每一天，并在 `dayOfYear` 列提供年内天数。
 
 ## 数据字段
 
-每个年度 JSON 有 `schemaVersion: 2`、`year`、`complete`、`startDate`、`endDate`、`updatedAt`、`baseSchedule`、`sources` 和 `exceptions`。JSON 只列放假和调休，不重复列出普通工作日与周末。客户端应先检查 `complete === true`，再使用基础星期规则和例外日。没有发布的年度不能当成已有完整安排。
+每个年度 JSON 有 `schemaVersion: 2`、`year`、`complete`、`startDate`、`endDate`、`updatedAt`、`baseSchedule`、`sources` 和 `exceptions`。JSON 只列放假和调休，不重复列出普通工作日与周末；每个例外日含 `dayOfYear` 年内天数字段。客户端应先检查 `complete === true`，再使用基础星期规则和例外日。没有发布的年度不能当成已有完整安排。
 
 ```json
 {
