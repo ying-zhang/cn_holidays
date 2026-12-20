@@ -12,7 +12,7 @@ from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 NAMES = ('元旦', '春节', '清明', '劳动', '端午', '中秋', '国庆')
-LABELS = {'workday': '工作日', 'weekend': '周末', 'holiday': '放假', 'makeup_workday': '补班'}
+LABELS = {'workday': '工作日', 'weekend': '周末', 'holiday': '放假', 'makeup_workday': '调休'}
 WORKDAYS = [1, 2, 3, 4, 5]
 WEEKENDS = [6, 7]
 
@@ -55,7 +55,7 @@ def expand_year(source, snapshot, merged=None):
             work = day.weekday() < 5
             kind = 'workday' if work else 'weekend'
             name = ''
-        days.append({'date': day.isoformat(), 'weekday': day.isoweekday(), 'type': kind,
+        days.append({'date': day.isoformat(), 'dayOfYear': day.timetuple().tm_yday, 'weekday': day.isoweekday(), 'type': kind,
                      'name': name, 'isWorkday': work, 'isOffDay': not work})
         day += timedelta(days=1)
     return {'schemaVersion': 1, 'year': year, 'complete': True,
@@ -67,7 +67,7 @@ def expand_year(source, snapshot, merged=None):
 
 def compact_year(full):
     exceptions = [
-        {'date': row['date'], 'type': row['type'], 'name': row['name']}
+        {'date': row['date'], 'dayOfYear': row['dayOfYear'], 'type': row['type'], 'name': row['name']}
         for row in full['days'] if row['type'] in ('holiday', 'makeup_workday')
     ]
     return {'schemaVersion': 2, 'year': full['year'], 'complete': True,
@@ -105,7 +105,7 @@ def expand_compact(payload):
             kind = 'workday' if day.isoweekday() in WORKDAYS else 'weekend'
             name = ''
         work = kind in ('workday', 'makeup_workday')
-        days.append({'date': day.isoformat(), 'weekday': day.isoweekday(), 'type': kind,
+        days.append({'date': day.isoformat(), 'dayOfYear': day.timetuple().tm_yday, 'weekday': day.isoweekday(), 'type': kind,
                      'name': name, 'isWorkday': work, 'isOffDay': not work})
         day += timedelta(days=1)
     return {'schemaVersion': 1, 'year': year, 'complete': True, 'days': days}
@@ -144,9 +144,9 @@ def build(root=ROOT):
         write_json(path, value)
         csv_buffer = io.StringIO(newline='')
         writer = csv.writer(csv_buffer, lineterminator='\n')
-        writer.writerow(['date', 'weekday', 'isWorkday', 'type', 'name'])
+        writer.writerow(['date', 'dayOfYear', 'weekday', 'isWorkday', 'type', 'name'])
         for row in full['days']:
-            writer.writerow([row['date'], row['weekday'], str(row['isWorkday']).lower(),
+            writer.writerow([row['date'], row['dayOfYear'], row['weekday'], str(row['isWorkday']).lower(),
                              row['type'], row['name'] or '-'])
         (root / f'{year}.txt').write_text(csv_buffer.getvalue(), encoding='utf-8', newline='\n')
         count = sum(row['type'] == 'holiday' for row in value['exceptions'])
@@ -172,16 +172,16 @@ def build(root=ROOT):
 h1{font-size:1.8rem}a{color:#3987db}table{border-collapse:collapse;width:100%}th,td{padding:.6rem;text-align:left;border-bottom:1px solid #8885}
 code,pre{background:#8882;border-radius:.3rem}pre{padding:1rem;overflow:auto}footer{margin-top:2rem;font-size:.9rem}
 </style><main><h1>@@TITLE@@</h1>
-<p>JSON 只列放假和补班例外日；普通日期按周一至周五工作、周末休息推算。CSV/TXT 提供每一天的完整列表。</p>
+<p>JSON 只列放假和调休例外日；普通日期按周一至周五工作、周末休息推算。CSV/TXT 提供每一天的完整列表，并包含年内天数。</p>
 <p>当前发布 2021–2027 年：过去五年、2026 年和下一年。按周一至周五及国务院统一安排，单位自定义轮班另行处理。</p>
-<p><a href="index.json">年度索引</a> · <a href="all.json">所有年度 JSON</a> · <a href="https://github.com/ying-zhang/cn_holidays">源码与数据来源</a></p>
-<table><thead><tr><th>年份</th><th>全年天数</th><th>例外日</th><th>放假天数</th><th>补班天数</th><th>下载</th></tr></thead><tbody>@@ROWS@@</tbody></table>
+<p><a href="index.json">年度索引</a> · <a href="all.json">所有年度 JSON</a> · <a href="https://github.com/ying-zhang/jiejiari">源码与数据来源</a></p>
+<table><thead><tr><th>年份</th><th>全年天数</th><th>例外日</th><th>放假天数</th><th>调休天数</th><th>下载</th></tr></thead><tbody>@@ROWS@@</tbody></table>
 <h2>读取方式</h2><pre>const data = await fetch('./2026.json').then(r =&gt; r.json());
 if (!data.complete) throw new Error('年度数据不完整');
 const entry = data.exceptions.find(d =&gt; d.date === '2026-01-04');
 const dayType = entry?.type ?? (new Date('2026-01-04').getUTCDay() % 6 === 0 ? 'weekend' : 'workday');
 // dayType === 'makeup_workday'</pre>
-<p>JSON 的 <code>baseSchedule</code> 规定周一至周五上班、周六日休息；<code>exceptions</code> 只列 holiday（放假）和 makeup_workday（补班）。TXT 是逗号分隔 CSV，含全年每日属性；<code>weekday</code> 使用 ISO 星期数（周一 1，周日 7）。</p>
+<p>JSON 的 <code>baseSchedule</code> 规定周一至周五上班、周六日休息；<code>exceptions</code> 只列 holiday（放假）和 makeup_workday（调休）。TXT 是逗号分隔 CSV，含全年每日属性；<code>dayOfYear</code> 是年内天数，<code>weekday</code> 使用 ISO 星期数（周一 1，周日 7）。</p>
 <footer>依据国务院通知，由 NateScarlet/holiday-cn 整理；本站保留来源链接及固定快照。最后核对：@@UPDATED@@。<a href="LICENSE">MIT 许可</a></footer></main></html>'''
     page = page.replace('@@TITLE@@', html.escape(title)).replace('@@ROWS@@', ''.join(table))
     page = page.replace('@@UPDATED@@', html.escape(snapshot['fetchedAt']))

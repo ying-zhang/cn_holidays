@@ -77,7 +77,7 @@ class SiteTests(unittest.TestCase):
             with self.subTest(year=year):
                 text = (ROOT / f'{year}.txt').read_text(encoding='utf-8')
                 rows = list(csv.DictReader(io.StringIO(text)))
-                self.assertEqual(['date', 'weekday', 'isWorkday', 'type', 'name'],
+                self.assertEqual(['date', 'dayOfYear', 'weekday', 'isWorkday', 'type', 'name'],
                                  list(rows[0].keys()))
                 self.assertIn(',', text.splitlines()[1])
                 self.assertNotIn('\t', text)
@@ -88,7 +88,10 @@ class SiteTests(unittest.TestCase):
                               .read_text(encoding='utf-8'))
         for year, payload in self.years.items():
             if year in app_data['years']:
-                self.assertEqual(app_data['years'][year]['exceptions'], payload['exceptions'])
+                # The app's compact table intentionally omits the convenience dayOfYear field.
+                expected = [{k: row[k] for k in ('date', 'type', 'name')}
+                            for row in payload['exceptions']]
+                self.assertEqual(app_data['years'][year]['exceptions'], expected)
                 self.assertEqual(app_data['years'][year]['baseSchedule'], payload['baseSchedule'])
 
     def test_csv_escaping_is_standard(self):

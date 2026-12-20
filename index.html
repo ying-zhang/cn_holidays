@@ -5,14 +5,14 @@
 h1{font-size:1.8rem}a{color:#3987db}table{border-collapse:collapse;width:100%}th,td{padding:.6rem;text-align:left;border-bottom:1px solid #8885}
 code,pre{background:#8882;border-radius:.3rem}pre{padding:1rem;overflow:auto}footer{margin-top:2rem;font-size:.9rem}
 </style><main><h1>节假日与工作日 · 2021–2027</h1>
-<p>JSON 只列放假和补班例外日；普通日期按周一至周五工作、周末休息推算。CSV/TXT 提供每一天的完整列表。</p>
+<p>JSON 只列放假和调休例外日；普通日期按周一至周五工作、周末休息推算。CSV/TXT 提供每一天的完整列表，并包含年内天数。</p>
 <p>当前发布 2021–2027 年：过去五年、2026 年和下一年。按周一至周五及国务院统一安排，单位自定义轮班另行处理。</p>
-<p><a href="index.json">年度索引</a> · <a href="all.json">所有年度 JSON</a> · <a href="https://github.com/ying-zhang/cn_holidays">源码与数据来源</a></p>
-<table><thead><tr><th>年份</th><th>全年天数</th><th>例外日</th><th>放假天数</th><th>补班天数</th><th>下载</th></tr></thead><tbody><tr><td>2021</td><td>365</td><td>38</td><td>31</td><td>7</td><td><a href="2021.json">JSON</a> · <a href="2021.txt">纯文本</a></td></tr><tr><td>2022</td><td>365</td><td>39</td><td>32</td><td>7</td><td><a href="2022.json">JSON</a> · <a href="2022.txt">纯文本</a></td></tr><tr><td>2023</td><td>365</td><td>33</td><td>26</td><td>7</td><td><a href="2023.json">JSON</a> · <a href="2023.txt">纯文本</a></td></tr><tr><td>2024</td><td>366</td><td>36</td><td>28</td><td>8</td><td><a href="2024.json">JSON</a> · <a href="2024.txt">纯文本</a></td></tr><tr><td>2025</td><td>365</td><td>33</td><td>28</td><td>5</td><td><a href="2025.json">JSON</a> · <a href="2025.txt">纯文本</a></td></tr><tr><td>2026</td><td>365</td><td>39</td><td>33</td><td>6</td><td><a href="2026.json">JSON</a> · <a href="2026.txt">纯文本</a></td></tr><tr><td>2027</td><td>365</td><td>34</td><td>29</td><td>5</td><td><a href="2027.json">JSON</a> · <a href="2027.txt">纯文本</a></td></tr></tbody></table>
+<p><a href="index.json">年度索引</a> · <a href="all.json">所有年度 JSON</a> · <a href="https://github.com/ying-zhang/jiejiari">源码与数据来源</a></p>
+<table><thead><tr><th>年份</th><th>全年天数</th><th>例外日</th><th>放假天数</th><th>调休天数</th><th>下载</th></tr></thead><tbody><tr><td>2021</td><td>365</td><td>38</td><td>31</td><td>7</td><td><a href="2021.json">JSON</a> · <a href="2021.txt">纯文本</a></td></tr><tr><td>2022</td><td>365</td><td>39</td><td>32</td><td>7</td><td><a href="2022.json">JSON</a> · <a href="2022.txt">纯文本</a></td></tr><tr><td>2023</td><td>365</td><td>33</td><td>26</td><td>7</td><td><a href="2023.json">JSON</a> · <a href="2023.txt">纯文本</a></td></tr><tr><td>2024</td><td>366</td><td>36</td><td>28</td><td>8</td><td><a href="2024.json">JSON</a> · <a href="2024.txt">纯文本</a></td></tr><tr><td>2025</td><td>365</td><td>33</td><td>28</td><td>5</td><td><a href="2025.json">JSON</a> · <a href="2025.txt">纯文本</a></td></tr><tr><td>2026</td><td>365</td><td>39</td><td>33</td><td>6</td><td><a href="2026.json">JSON</a> · <a href="2026.txt">纯文本</a></td></tr><tr><td>2027</td><td>365</td><td>34</td><td>29</td><td>5</td><td><a href="2027.json">JSON</a> · <a href="2027.txt">纯文本</a></td></tr></tbody></table>
 <h2>读取方式</h2><pre>const data = await fetch('./2026.json').then(r =&gt; r.json());
 if (!data.complete) throw new Error('年度数据不完整');
 const entry = data.exceptions.find(d =&gt; d.date === '2026-01-04');
 const dayType = entry?.type ?? (new Date('2026-01-04').getUTCDay() % 6 === 0 ? 'weekend' : 'workday');
 // dayType === 'makeup_workday'</pre>
-<p>JSON 的 <code>baseSchedule</code> 规定周一至周五上班、周六日休息；<code>exceptions</code> 只列 holiday（放假）和 makeup_workday（补班）。TXT 是逗号分隔 CSV，含全年每日属性；<code>weekday</code> 使用 ISO 星期数（周一 1，周日 7）。</p>
+<p>JSON 的 <code>baseSchedule</code> 规定周一至周五上班、周六日休息；<code>exceptions</code> 只列 holiday（放假）和 makeup_workday（调休）。TXT 是逗号分隔 CSV，含全年每日属性；<code>dayOfYear</code> 是年内天数，<code>weekday</code> 使用 ISO 星期数（周一 1，周日 7）。</p>
 <footer>依据国务院通知，由 NateScarlet/holiday-cn 整理；本站保留来源链接及固定快照。最后核对：2026-12-18T03:26:40.281579+00:00。<a href="LICENSE">MIT 许可</a></footer></main></html>

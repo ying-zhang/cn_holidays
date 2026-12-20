@@ -1,18 +1,18 @@
-# cn_holidays
+# jiejiari
 
-页面：**https://ying-zhang.cn/cn_holidays/**
+页面：**https://ying-zhang.cn/jiejiari/**
 
-提供 2021–2027 年的国内节假日、周末和调休补班：过去五年、2026 年及未来一年。七个完整公历年，共 2556 天，包含 2024 年闰日。
+提供 2021–2027 年的国内节假日、周末和调休：过去五年、2026 年及未来一年。七个完整公历年，共 2556 天，包含 2024 年闰日。
 
-- [年度索引](https://ying-zhang.cn/cn_holidays/index.json)
-- [2026 年 JSON](https://ying-zhang.cn/cn_holidays/2026.json)
-- [2027 年 JSON](https://ying-zhang.cn/cn_holidays/2027.json)
-- [全部年度](https://ying-zhang.cn/cn_holidays/all.json)
+- [年度索引](https://ying-zhang.cn/jiejiari/index.json)
+- [2026 年 JSON](https://ying-zhang.cn/jiejiari/2026.json)
+- [2027 年 JSON](https://ying-zhang.cn/jiejiari/2027.json)
+- [全部年度](https://ying-zhang.cn/jiejiari/all.json)
 - 每个年度也有 `2026.txt` 这样的 UTF-8 RFC 4180 风格 CSV 文件（UTF-8、逗号分隔、双引号转义，LF 行尾），后缀保留 `.txt`。CSV 列出全年每一天。
 
 ## 数据字段
 
-每个年度 JSON 有 `schemaVersion: 2`、`year`、`complete`、`startDate`、`endDate`、`updatedAt`、`baseSchedule`、`sources` 和 `exceptions`。JSON 只列放假和补班，不重复列出普通工作日与周末。客户端应先检查 `complete === true`，再使用基础星期规则和例外日。没有发布的年度不能当成已有完整安排。
+每个年度 JSON 有 `schemaVersion: 2`、`year`、`complete`、`startDate`、`endDate`、`updatedAt`、`baseSchedule`、`sources` 和 `exceptions`。JSON 只列放假和调休，不重复列出普通工作日与周末。客户端应先检查 `complete === true`，再使用基础星期规则和例外日。没有发布的年度不能当成已有完整安排。
 
 ```json
 {
@@ -34,7 +34,7 @@
 | 类型 | 含义 |
 | --- | --- |
 | `holiday` | 来源明确标记的放假日 |
-| `makeup_workday` | 调休补班日 |
+| `makeup_workday` | 调休日 |
 
 `holiday` 包含通知放假区间内的日期，不是法定带薪假日数量。与节日连休的普通周末，若通知和来源没有单独标记，仍保留 `weekend`；其 `isWorkday` 依然是 false。单位自己的轮班不在这个全国通用安排里。
 
@@ -56,4 +56,4 @@ python scripts/build_site.py
 python -m unittest discover -s tests -v
 ```
 
-推送 main 分支后，GitHub Pages 从根目录发布。仓库有 `.nojekyll`；不单独放置 `CNAME`，继承 ying-zhang.github.io 已绑定域名下的 `/cn_holidays/` 路径。没有自动定时写入；新年度通知发布后，更新快照、重新生成并测试，再提交发布。
+推送 main 分支后，GitHub Pages 从根目录发布。仓库有 `.nojekyll`；不单独放置 `CNAME`，继承 ying-zhang.github.io 已绑定域名下的 `/jiejiari/` 路径。没有自动定时写入；新年度通知发布后，更新快照、重新生成并测试，再提交发布。
