@@ -100,6 +100,14 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(['2026-01-01', '元旦,新年', '"休"'],
                          next(csv.reader(io.StringIO(encoded.getvalue()))))
 
+    def test_ics_contains_only_exceptions(self):
+        for year, payload in self.years.items():
+            ics = (ROOT / f'{year}.ics').read_text(encoding='utf-8')
+            self.assertTrue(ics.startswith('BEGIN:VCALENDAR'))
+            self.assertEqual(len(payload['exceptions']), ics.count('BEGIN:VEVENT'))
+            self.assertNotIn('X-JIEJIARI-TYPE:workday', ics)
+            self.assertNotIn('X-JIEJIARI-TYPE:weekend', ics)
+
     def test_bad_snapshot_is_rejected(self):
         source = json.loads((ROOT / 'sources/2026.json').read_text(encoding='utf-8'))
         snapshot = json.loads((ROOT / 'sources/snapshot.json').read_text(encoding='utf-8'))

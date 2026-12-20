@@ -149,16 +149,32 @@ def build(root=ROOT):
             writer.writerow([row['date'], row['dayOfYear'], row['weekday'], str(row['isWorkday']).lower(),
                              row['type'], row['name'] or '-'])
         (root / f'{year}.txt').write_text(csv_buffer.getvalue(), encoding='utf-8', newline='\n')
+        ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ying-zhang.cn//jiejiari//CN',
+               'CALSCALE:GREGORIAN', 'X-WR-CALNAME:中国节假日']
+        for row in full['days']:
+            if row['type'] not in ('holiday', 'makeup_workday'):
+                continue
+            start = row['date'].replace('-', '')
+            end = (date.fromisoformat(row['date']) + timedelta(days=1)).isoformat().replace('-', '')
+            label = '放假' if row['type'] == 'holiday' else '调休'
+            ics.extend(['BEGIN:VEVENT', f'UID:jiejiari-{row["date"]}@ying-zhang.cn',
+                        f'DTSTART;VALUE=DATE:{start}', f'DTEND;VALUE=DATE:{end}',
+                        f'SUMMARY:{row["name"] or label}（{label}）',
+                        f'X-JIEJIARI-TYPE:{row["type"]}',
+                        f'X-JIEJIARI-DAY-OF-YEAR:{row["dayOfYear"]}', 'END:VEVENT'])
+        ics.append('END:VCALENDAR')
+        (root / f'{year}.ics').write_text('\r\n'.join(ics) + '\r\n', encoding='utf-8', newline='')
         count = sum(row['type'] == 'holiday' for row in value['exceptions'])
         makeup = sum(row['type'] == 'makeup_workday' for row in value['exceptions'])
         manifest[str(year)] = {'complete': True, 'dayCount': len(full['days']),
                                'exceptionCount': len(value['exceptions']),
                                'holidayCount': count, 'makeupWorkdayCount': makeup,
                                'json': f'{year}.json', 'text': f'{year}.txt',
+                               'ics': f'{year}.ics',
                                'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
         table.append(f'<tr><td>{year}</td><td>{len(full["days"])}</td><td>{len(value["exceptions"])}</td><td>{count}</td>'
                      f'<td>{makeup}</td><td><a href="{year}.json">JSON</a> · '
-                     f'<a href="{year}.txt">纯文本</a></td></tr>')
+                     f'<a href="{year}.txt">CSV</a> · <a href="{year}.ics">ICS</a></td></tr>')
     years = sorted(int(y) for y in annual)
     write_json(root / 'index.json', {'schemaVersion': 2, 'updatedAt': snapshot['fetchedAt'],
                'availableYears': years, 'years': manifest, 'allYears': 'all.json',

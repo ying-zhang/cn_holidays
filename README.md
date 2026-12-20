@@ -8,7 +8,7 @@
 - [2026 年 JSON](https://ying-zhang.cn/jiejiari/2026.json)
 - [2027 年 JSON](https://ying-zhang.cn/jiejiari/2027.json)
 - [全部年度](https://ying-zhang.cn/jiejiari/all.json)
-- 每个年度也有 `2026.txt` 这样的 UTF-8 RFC 4180 风格 CSV 文件（UTF-8、逗号分隔、双引号转义，LF 行尾），后缀保留 `.txt`。CSV 列出全年每一天，并在 `dayOfYear` 列提供年内天数。
+- 每个年度也有 `2026.txt` 这样的 UTF-8 RFC 4180 风格 CSV 文件（UTF-8、逗号分隔、双引号转义，LF 行尾），后缀保留 `.txt`。CSV 列出全年每一天，并在 `dayOfYear` 列提供年内天数；另有标准 `2026.ics`，只包含放假和调休事件。
 
 ## 数据字段
 
